@@ -1,14 +1,74 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
 
-    <head th:replace="~{general/fragmentos :: head}"></head>
+<head th:replace="~{general/fragmentos :: head}"></head>
 
-    <body>
-        <header th:replace="~{general/fragmentos :: header}"></header>
+<body>
 
-        <section th:replace="~{producto/fragmentos.producto :: listado}"></section>
+    <header th:replace="~{general/fragmentos :: header}"></header>
 
-        <footer th:replace="~{general/fragmentos :: footer}"></footer>
-    </body>
+    <section class="container py-4">
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="bg-success text-white text-center p-3">
+                    <i class="fas fa-box"></i>
+                    Administración de Productos
+                </h2>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+
+                <div th:replace="~{producto/fragmentos.producto :: agregar}">
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="alert alert-success"
+                     th:if="${todoOk != null}"
+                     th:text="${todoOk}">
+                </div>
+
+                <div class="alert alert-danger"
+                     th:if="${error != null}"
+                     th:text="${error}">
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <h5>
+                    Total de productos:
+                    <span class="badge bg-primary"
+                          th:text="${totalProductos}">
+                    </span>
+                </h5>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+
+                <div th:replace="~{producto/fragmentos.producto :: listado}">
+                </div>
+
+            </div>
+        </div>
+
+        <div th:replace="~{producto/fragmentos.producto :: confirmarEliminar}">
+        </div>
+
+    </section>
+
+    <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+</body>
 </html>

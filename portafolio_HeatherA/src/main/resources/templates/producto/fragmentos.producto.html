@@ -1,65 +1,341 @@
-<!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
 
-    <head th:replace="~{general/fragmentos :: head}"></head>
+    <!-- FRAGMENTO PARA AGREGAR PRODUCTO -->
+    <section th:fragment="agregar">
+        <div class="container mt-4">
+            <div class="text-center">
+                <button type="button" class="btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#agregarProducto">
+                    Agregar producto
+                </button>
+            </div>
+        </div>
 
-    <body>
-        <section th:fragment="listado" class="p-3">
-            <div class="row p-3">
-                <div class="col-md-12">
-                    <div class="card p-2">
-                        <div class="card-header">
-                            <h4>Listado de productos</h4>
+        <div class="modal fade" id="agregarProducto" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Agregar producto</h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form th:action="@{/producto/guardar}"
+                          th:object="${producto}" method="POST">
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Categoría</label>
+                                <select th:field="*{idCategoria}"
+                                        class="form-select" required>
+                                    <option value="">Seleccione una categoría</option>
+                                    <option th:each="c : ${categorias}"
+                                            th:value="${c.idCategoria}"
+                                            th:text="${c.descripcion}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Descripción</label>
+                                <input type="text"
+                                       th:field="*{descripcion}"
+                                       class="form-control"
+                                       maxlength="50" required/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Detalle</label>
+                                <textarea th:field="*{detalle}"
+                                          class="form-control"
+                                          rows="3"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Precio</label>
+                                <input type="number"
+                                       th:field="*{precio}"
+                                       class="form-control"
+                                       min="0.01" step="0.01" required/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Existencias</label>
+                                <input type="number"
+                                       th:field="*{existencias}"
+                                       class="form-control"
+                                       min="0" required/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">URL de la imagen</label>
+                                <input type="text"
+                                       th:field="*{rutaImagen}"
+                                       class="form-control"
+                                       placeholder="Ingrese la URL de la imagen"/>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox"
+                                       th:field="*{activo}"
+                                       class="form-check-input"/>
+                                <label class="form-check-label">Activo</label>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Guardar
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FRAGMENTO PARA LISTAR PRODUCTOS -->
+    <section th:fragment="listado">
+        <div class="container mt-4">
+
+            <h2 class="text-center mb-4">Listado de productos</h2>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Categoría</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Existencias</th>
+                            <th>Imagen</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="p : ${productos}">
+                            <td th:text="${p.idProducto}"></td>
+                            <td th:text="${p.idCategoria}"></td>
+                            <td th:text="${p.descripcion}"></td>
+                            <td th:text="${p.precio}"></td>
+                            <td th:text="${p.existencias}"></td>
+
+                            <td class="text-center">
+                                <img th:if="${p.rutaImagen != null and !p.rutaImagen.isEmpty()}"
+                                     th:src="${p.rutaImagen}"
+                                     alt="Imagen del producto"
+                                     style="height: 80px; width: 100px; object-fit: contain;"/>
+
+                                <span th:if="${p.rutaImagen == null or p.rutaImagen.isEmpty()}">
+                                    Sin imagen
+                                </span>
+                            </td>
+
+                            <td>
+                                <span th:if="${p.activo}" class="badge bg-success">
+                                    Activo
+                                </span>
+                                <span th:unless="${p.activo}" class="badge bg-danger">
+                                    Inactivo
+                                </span>
+                            </td>
+
+                            <td>
+                                <a th:href="@{/producto/modificar/{id}(id=${p.idProducto})}"
+                                   class="btn btn-warning btn-sm">
+                                    Editar
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmModal"
+                                        th:data-bs-id="${p.idProducto}"
+                                        th:data-bs-descripcion="${p.descripcion}">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(productos)}">
+                            <td colspan="8" class="text-center">
+                                No hay productos registrados.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="text-end">
+                Total de productos:
+                <strong th:text="${totalProductos}"></strong>
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- FRAGMENTO PARA EDITAR PRODUCTO -->
+    <section th:fragment="editar">
+        <div class="container mt-4">
+
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            <h4>Modificar producto</h4>
                         </div>
 
                         <div class="card-body">
-                            <div th:if="${productos != null and !productos.empty}">
-                                <table class="table table-striped table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Descripción</th>
-                                            <th>Detalle</th>
-                                            <th>Precio</th>
-                                            <th>Existencias</th>
-                                            <th>Imagen</th>
-                                            <th>Activo</th>
-                                        </tr>
-                                    </thead>
 
-                                    <tbody>
-                                        <tr th:each="p : ${productos}">
-                                            <td th:text="${p.idProducto}"></td>
-                                            <td th:text="${p.descripcion}"></td>
-                                            <td th:text="${p.detalle}"></td>
-                                            <td th:text="${p.precio}"></td>
-                                            <td th:text="${p.existencias}"></td>
-                                            <td>
-                                                <img th:if="${p.rutaImagen != null}"
-                                                     th:src="@{${p.rutaImagen}}"
-                                                     alt="Imagen del producto"
-                                                     height="75"/>
-                                            </td>
-                                            <td th:text="${p.activo} ? 'Activo' : 'Inactivo'"></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                            <form th:action="@{/producto/guardar}"
+                                  th:object="${producto}" method="POST">
 
-                            <div class="text-center p-2"
-                                 th:if="${productos == null or productos.empty}">
-                                <span>No hay productos registrados.</span>
-                            </div>
+                                <input type="hidden"
+                                       th:field="*{idProducto}"/>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Categoría</label>
+                                    <select th:field="*{idCategoria}"
+                                            class="form-select" required>
+                                        <option value="">Seleccione una categoría</option>
+                                        <option th:each="c : ${categorias}"
+                                                th:value="${c.idCategoria}"
+                                                th:text="${c.descripcion}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Descripción</label>
+                                    <input type="text"
+                                           th:field="*{descripcion}"
+                                           class="form-control"
+                                           maxlength="50" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Detalle</label>
+                                    <textarea th:field="*{detalle}"
+                                              class="form-control"
+                                              rows="3"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Precio</label>
+                                    <input type="number"
+                                           th:field="*{precio}"
+                                           class="form-control"
+                                           min="0.01" step="0.01" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Existencias</label>
+                                    <input type="number"
+                                           th:field="*{existencias}"
+                                           class="form-control"
+                                           min="0" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">URL de la imagen</label>
+                                    <input type="text"
+                                           th:field="*{rutaImagen}"
+                                           class="form-control"/>
+                                </div>
+
+                                <div class="form-check mb-3">
+                                    <input type="checkbox"
+                                           th:field="*{activo}"
+                                           class="form-check-input"/>
+                                    <label class="form-check-label">Activo</label>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/producto/listado}"
+                                       class="btn btn-secondary">
+                                        Cancelar
+                                    </a>
+
+                                    <button type="submit" class="btn btn-success">
+                                        Guardar cambios
+                                    </button>
+                                </div>
+
+                            </form>
+
                         </div>
                     </div>
+
                 </div>
             </div>
-        </section>
-    </body>
+
+        </div>
+    </section>
+
+
+    <!-- FRAGMENTO PARA CONFIRMAR ELIMINACION -->
+    <section th:fragment="confirmarEliminar">
+
+        <div class="modal fade" id="confirmModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Eliminar producto</h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form th:action="@{/producto/eliminar}" method="POST">
+
+                        <div class="modal-body">
+                            <input type="hidden" id="modalId"
+                                   name="idProducto"/>
+
+                            <p>
+                                ¿Está seguro de que desea eliminar el producto
+                                <strong id="modalDescripcion"></strong>?
+                            </p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" class="btn btn-danger">
+                                Eliminar
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </section>
+
 </html>

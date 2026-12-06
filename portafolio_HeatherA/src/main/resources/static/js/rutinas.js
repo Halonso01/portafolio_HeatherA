@@ -41,4 +41,4 @@ setTimeout(() => {
     document.querySelectorAll('.toast').forEach(t => {
         t.classList.remove('show');
     });
-}, 4000);
+}, 6000);

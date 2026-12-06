@@ -1,58 +1,47 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 
 package portafolio_HeatherA.domain;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
+@Data
 @Entity
 @Table(name = "producto")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class Producto {
+public class Producto implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_producto")
     private Integer idProducto;
 
-    @Column(name = "id_categoria")
-    private Integer idCategoria;
-
-    @Column(name = "descripcion")
+    @Column(nullable = false, length = 50)
+    @NotBlank(message = "La descripción no puede estar vacía.")
+    @Size(max = 50, message = "La descripción no puede tener más de 50 caracteres.")
     private String descripcion;
 
-    @Column(name = "detalle")
+    @Column(columnDefinition = "TEXT")
     private String detalle;
 
-    @Column(name = "precio")
+    @Column(precision = 12, scale = 2)
+    @NotNull(message = "El precio no puede estar vacío.")
+    @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0.")
     private BigDecimal precio;
 
-    @Column(name = "existencias")
+    @NotNull(message = "El campo de existencias no puede estar vacío.")
+    @Min(value = 0, message = "Las existencias deben ser mayores o iguales a 0.")
     private Integer existencias;
 
-    @Column(name = "ruta_imagen")
+    @Column(name = "ruta_imagen", length = 1024)
     private String rutaImagen;
 
-    @Column(name = "activo")
-    private Boolean activo;
+    private boolean activo;
 
-    @Column(name = "fecha_creacion", insertable = false, updatable = false)
-    private LocalDateTime fechaCreacion;
-
-    @Column(name = "fecha_modificacion", insertable = false, updatable = false)
-    private LocalDateTime fechaModificacion;
+    @ManyToOne
+    @JoinColumn(name = "id_categoria")
+    private Categoria categoria;
 }

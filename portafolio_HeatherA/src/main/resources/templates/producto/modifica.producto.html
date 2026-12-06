@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{general/fragmentos :: head}"></head>
+
+<body>
+
+    <header th:replace="~{general/fragmentos :: header}"></header>
+
+    <section class="container py-4">
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="bg-success text-white text-center p-3">
+                    <i class="fas fa-edit"></i>
+                    Modificar Producto
+                </h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+
+                <div th:replace="~{producto/fragmentos.producto :: editar}">
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+</body>
+</html>
