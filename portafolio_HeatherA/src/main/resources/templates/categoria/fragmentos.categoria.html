@@ -1,190 +1,266 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
-    <head th:replace="~{general/fragmentos :: head}"/>
+      xmlns:th="http://www.thymeleaf.org">
 
-    <body>
-        <!-- fragmento 1 para Agregar categoria en ventana modal -->
-        <section th:fragment="agregar">
-            <!-- Button trigger modal -->
-            <div class='row py-4 mb-2 bg-light'>
-                <div class='col-md-1'></div>
-                <div class='col-md-3'>
-                    <button type="button" class="btn btn-primary"  sec:authorize="hasRole('ROLE_ADMIN')"
-                            data-bs-toggle="modal" data-bs-target="#agregarCategoriaModal">
-                        <i class="fa-solid fa-plus"></i> [[#{categoria.agregar}]]</button>
-                </div>
-            </div>
-            <!-- Modal -->
-            <div class="modal fade" id="agregarCategoriaModal"  tabindex="-1" 
-                 aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header bg-info text-white">
-                            <h1 class="modal-title fs-5" id="exampleModalLabel">
-                                <i class="fa-solid fa-layer-group"></i> [[#{categoria.agregar}]]</h1>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <form th:action='@{/categoria/guardar}' th:object='${categoria}'
-                              class='was-validated' enctype="multipart/form-data" method="post">
-                            <div class="modal-body">
-                                <div class='mb-3'>
-                                    <label>[[#{categoria.descripcion}]]</label>
-                                    <input type="text" name='descripcion' class='form-control' required="true"/></div>
-                                <div class='mb-3'>
-                                    <label>[[#{categoria.activo}]]</label>
-                                    <input type="checkbox" name='activo' class='form-check-input'/></div>
-                                <div class='mb-3'>
-                                    <label>[[#{categoria.imagen}]]</label>
-                                    <input type="file" name='imagenFile' onchange='mostrarImagen(this);'
-                                           class='form-control'/>
-                                    <img id='blah' src='#' alt='imagen de categorÃ­a' height="200"/></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- fragmento 2 para el listado de categorias -->
-        <section th:fragment="listado" class="p-3">
-            <div class="row p-3">
-                <div class="col-md-9">
-                    <div class="card p-2">
-                        <div class="card-header"><h4>[[#{categoria.listado}]]</h4></div>
-                        <div class="card-body">
-                            <div th:if="${categorias != null and !categorias.empty}">
-                                <table class="table table-striped table-hover">
-                                    <thead><tr><th>#</th>
-                                            <th>[[#{categoria.descripcion}]]</th>
-                                            <th>[[#{categoria.imagen}]]</th>
-                                            <th>[[#{categoria.activo}]]</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="c : ${categorias}">
-                                            <td>[[${c.idCategoria}]]</td>
-                                            <td>[[${c.descripcion}]]</td>
-                                            <td><img th:src="@{${c.rutaImagen}}" alt="noData" height="75"/></td>
-                                            <td th:text="${c.activo} ? 'Activa':'Inactiva'"></td>
-                                            <td>
-                                                <button type="button" class="btn btn-danger"
-                                                        data-bs-toggle="modal" data-bs-target="#confirmModal"
-                                                        th:data-bs-id="${c.idCategoria}"
-                                                        th:data-bs-descripcion="${c.descripcion}">
-                                                    <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
-                                                </button>                                           
-                                                <a th:href="@{/categoria/modificar/}+${c.idCategoria}" class="btn btn-warning">
-                                                    <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
-                                                </a>                                                
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table></div>
-                            <div class="text-center p-2" th:if="${categorias == null or categorias.empty}">
-                                <span>[[#{lista.vacia}]]</span></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card text-center bg-success text-white mb-3">
-                        <div class="card-body"><h3>[[#{categoria.total}]]</h3>
-                            <h4 class="fs-2"><i class="fas fa-layer-group"></i> [[${totalCategorias}]]</h4>
-                        </div></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3 Fragmento que se utiliza en la pÃ¡gina modifca.html -->
-        <section th:fragment="editar">
+    <!-- FRAGMENTO PARA AGREGAR CATEGORIA -->
+    <section th:fragment="agregar">
+        <div class="container mt-4">
             <div class="row">
-                <div class="col-md-2"></div>
-                <div class="col-md-8">
-                    <form method="POST" th:action="@{/categoria/guardar}" 
-                          th:object="${categoria}" class="was-validated" enctype="multipart/form-data">
-                        <input type="hidden" name="idCategoria" th:field="*{idCategoria}"/>
-                        <input type="hidden" name="rutaImagen" th:field="*{rutaImagen}"/>
-                        <div class="row py-4 mb-4 bg-light">
-                            <div class="col-md-4 d-grid">
-                                <a th:href="@{/categoria/listado}" class="btn btn-primary">
-                                    <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
-                            </div>                                
-                            <div class="col-md-4 d-grid">
-                                <button type="submit" class="btn btn-success">
-                                    <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                <div class="col-md-12 text-center">
+                    <button type="button" class="btn btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#agregarCategoria">
+                        Agregar categoría
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="agregarCategoria" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Agregar categoría</h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form th:action="@{/categoria/guardar}"
+                          th:object="${categoria}" method="POST">
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Descripción</label>
+                                <input type="text" th:field="*{descripcion}"
+                                       class="form-control"
+                                       placeholder="Nombre de la categoría"
+                                       required/>
                             </div>
-                        </div>                        
-                        <div class="row">
-                            <div class="col">
-                                <div class="card">
-                                    <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
-                                    <div class="card-body">
-                                        <div class="mb-3">
-                                            <label for="descripcion">[[#{categoria.descripcion}]]</label>
-                                            <input type="text" class="form-control" name="descripcion" 
-                                                   th:field="*{descripcion}" required="true"/>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="activo">[[#{categoria.activo}]]</label>
-                                            <input class="form-check-input" type="checkbox" 
-                                                   name="activo" id="activo" th:field="*{activo}"/>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="imagen">[[#{categoria.imagen}]]</label>
-                                            <input class="form-control" type="file" name="imagenFile"
-                                                   onchange="mostrarImagen(this);" />
-                                            <img id="blah" th:src="@{${categoria.rutaImagen}}" alt="your image" height="200"/>
-                                        </div>
-                                    </div>
-                                </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">URL de la imagen</label>
+                                <input type="text" th:field="*{rutaImagen}"
+                                       class="form-control"
+                                       placeholder="Ingrese la URL de la imagen"/>
                             </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" th:field="*{activo}"
+                                       class="form-check-input"/>
+                                <label class="form-check-label">Activa</label>
+                            </div>
+
                         </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                Guardar
+                            </button>
+                        </div>
+
                     </form>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- 4 fragmento que se utiliza para confirmar que se desea eliminar una categoria -->
-        <section th:fragment="confirmarEliminar">
-            <div class="modal fade" 
-                 id="confirmModal" 
-                 tabindex="-1" 
-                 aria-labelledby="modalLabel" 
-                 aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered custom-modal-animation">
-                    <div class="modal-content animate-slide-up">
-                        <form th:action="@{/categoria/eliminar}" th:object="${categoria}" method="post">
-                            <input type="hidden" name="idCategoria" id="modalId"/>
-                            <div class="modal-header bg-warning text-white">
-                                <h5 class="modal-title" id="modalLabel">
-                                    <i class="fa-solid fa-circle-radiation"></i> [[#{accion.confirmar}]]
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
-                                <h6>[[#{accion.confirmar.texto2}]]</h6>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="submit" class="btn btn-danger">
-                                    <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+
+    <!-- FRAGMENTO PARA MOSTRAR CATEGORIAS -->
+    <section th:fragment="listado">
+        <div class="container mt-4">
+
+            <h2 class="text-center mb-4">Listado de categorías</h2>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Descripción</th>
+                            <th>Imagen</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="c : ${categorias}">
+                            <td th:text="${c.idCategoria}"></td>
+
+                            <td th:text="${c.descripcion}"></td>
+
+                            <td class="text-center">
+                                <img th:if="${c.rutaImagen != null and !c.rutaImagen.isEmpty()}"
+                                     th:src="${c.rutaImagen}"
+                                     alt="Imagen de categoría"
+                                     style="height: 80px; width: 100px; object-fit: contain;"/>
+
+                                <span th:if="${c.rutaImagen == null or c.rutaImagen.isEmpty()}">
+                                    Sin imagen
+                                </span>
+                            </td>
+
+                            <td>
+                                <span th:if="${c.activo}" class="badge bg-success">
+                                    Activa
+                                </span>
+                                <span th:unless="${c.activo}" class="badge bg-danger">
+                                    Inactiva
+                                </span>
+                            </td>
+
+                            <td>
+                                <a th:href="@{/categoria/modificar/{id}(id=${c.idCategoria})}"
+                                   class="btn btn-warning btn-sm">
+                                    Editar
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmModal"
+                                        th:data-bs-id="${c.idCategoria}"
+                                        th:data-bs-descripcion="${c.descripcion}">
+                                    Eliminar
                                 </button>
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
-                                </button>
-                            </div>
-                        </form>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(categorias)}">
+                            <td colspan="5" class="text-center">
+                                No hay categorías registradas.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="text-end">
+                Total de categorías:
+                <strong th:text="${totalCategorias}"></strong>
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- FRAGMENTO PARA EDITAR CATEGORIA -->
+    <section th:fragment="editar">
+        <div class="container mt-4">
+
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4>Modificar categoría</h4>
+                        </div>
+
+                        <div class="card-body">
+
+                            <form th:action="@{/categoria/guardar}"
+                                  th:object="${categoria}" method="POST">
+
+                                <input type="hidden"
+                                       th:field="*{idCategoria}"/>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Descripción</label>
+                                    <input type="text"
+                                           th:field="*{descripcion}"
+                                           class="form-control"
+                                           required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">URL de la imagen</label>
+                                    <input type="text"
+                                           th:field="*{rutaImagen}"
+                                           class="form-control"
+                                           placeholder="Ingrese la URL de la imagen"/>
+                                </div>
+
+                                <div class="form-check mb-3">
+                                    <input type="checkbox"
+                                           th:field="*{activo}"
+                                           class="form-check-input"/>
+                                    <label class="form-check-label">Activa</label>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/categoria/listado}"
+                                       class="btn btn-secondary">
+                                        Cancelar
+                                    </a>
+
+                                    <button type="submit" class="btn btn-success">
+                                        Guardar cambios
+                                    </button>
+                                </div>
+
+                            </form>
+
+                        </div>
                     </div>
+
                 </div>
             </div>
-        </section>
 
-        
+        </div>
+    </section>
+
+
+    <!-- FRAGMENTO PARA CONFIRMAR ELIMINACION -->
+    <section th:fragment="confirmarEliminar">
+
+        <div class="modal fade" id="confirmModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Eliminar categoría</h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form th:action="@{/categoria/eliminar}" method="POST">
+
+                        <div class="modal-body">
+                            <input type="hidden" id="modalId"
+                                   name="idCategoria"/>
+
+                            <p>
+                                ¿Está seguro de que desea eliminar la categoría
+                                <strong id="modalDescripcion"></strong>?
+                            </p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" class="btn btn-danger">
+                                Eliminar
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</html>

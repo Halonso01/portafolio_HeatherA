@@ -1,4 +1,3 @@
-
 package portafolio_HeatherA.controller;
 
 import portafolio_HeatherA.domain.Categoria;
@@ -36,6 +35,7 @@ public class CategoriaController {
 
         model.addAttribute("categorias", categorias);
         model.addAttribute("totalCategorias", categorias.size());
+        model.addAttribute("categoria", new Categoria());
 
         return "categoria/listado.categoria";
     }
@@ -90,8 +90,8 @@ public class CategoriaController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        Optional<Categoria> categoriaOpt =
-                categoriaService.getCategoria(idCategoria);
+        Optional<Categoria> categoriaOpt
+                = categoriaService.getCategoria(idCategoria);
 
         if (categoriaOpt.isEmpty()) {
             redirectAttributes.addFlashAttribute(
