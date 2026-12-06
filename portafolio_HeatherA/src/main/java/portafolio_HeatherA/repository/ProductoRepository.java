@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
 
-    public List<Producto> findByActivoTrue();
+    List<Producto> findByActivoTrue();
 
+    List<Producto> findByCategoria_IdCategoriaAndActivoTrue(Integer idCategoria);
 }

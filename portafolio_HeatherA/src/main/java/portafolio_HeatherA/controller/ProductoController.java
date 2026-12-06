@@ -2,6 +2,7 @@
 package portafolio_HeatherA.controller;
 
 import portafolio_HeatherA.domain.Producto;
+import portafolio_HeatherA.domain.Categoria;
 import portafolio_HeatherA.service.ProductoService;
 import portafolio_HeatherA.service.CategoriaService;
 import jakarta.validation.Valid;
@@ -50,6 +51,29 @@ public class ProductoController {
     @PostMapping("/guardar")
     public String guardar(@Valid Producto producto,
                           RedirectAttributes redirectAttributes) {
+
+        if (producto.getCategoria() == null
+                || producto.getCategoria().getIdCategoria() == null) {
+
+            redirectAttributes.addFlashAttribute("error",
+                    "Debe seleccionar una categoría.");
+
+            return "redirect:/producto/listado";
+        }
+
+        Optional<Categoria> categoriaOpt =
+                categoriaService.getCategoria(
+                        producto.getCategoria().getIdCategoria());
+
+        if (categoriaOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error",
+                    "La categoría seleccionada no existe.");
+
+            return "redirect:/producto/listado";
+        }
+
+        producto.setCategoria(categoriaOpt.get());
+
         productoService.save(producto);
 
         redirectAttributes.addFlashAttribute("todoOk",
@@ -62,6 +86,7 @@ public class ProductoController {
     @PostMapping("/eliminar")
     public String eliminar(@RequestParam Integer idProducto,
                            RedirectAttributes redirectAttributes) {
+
         String titulo = "todoOk";
         String detalle = "mensaje.eliminado";
 
@@ -89,6 +114,7 @@ public class ProductoController {
     public String modificar(@PathVariable("idProducto") Integer idProducto,
                             Model model,
                             RedirectAttributes redirectAttributes) {
+
         Optional<Producto> productoOpt =
                 productoService.getProducto(idProducto);
 
@@ -96,6 +122,7 @@ public class ProductoController {
             redirectAttributes.addFlashAttribute("error",
                     messageSource.getMessage(
                             "categoria.error01", null, Locale.getDefault()));
+
             return "redirect:/producto/listado";
         }
 

@@ -32,7 +32,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label">Categoría</label>
-                                <select th:field="*{idCategoria}"
+                                <select th:field="*{categoria.idCategoria}"
                                         class="form-select" required>
                                     <option value="">Seleccione una categoría</option>
                                     <option th:each="c : ${categorias}"
@@ -133,7 +133,7 @@
                     <tbody>
                         <tr th:each="p : ${productos}">
                             <td th:text="${p.idProducto}"></td>
-                            <td th:text="${p.idCategoria}"></td>
+                            <td th:text="${p.categoria != null ? p.categoria.descripcion : 'Sin categoría'}"></td>
                             <td th:text="${p.descripcion}"></td>
                             <td th:text="${p.precio}"></td>
                             <td th:text="${p.existencias}"></td>
@@ -216,7 +216,7 @@
 
                                 <div class="mb-3">
                                     <label class="form-label">Categoría</label>
-                                    <select th:field="*{idCategoria}"
+                                    <select th:field="*{categoria.idCategoria}"
                                             class="form-select" required>
                                         <option value="">Seleccione una categoría</option>
                                         <option th:each="c : ${categorias}"
