@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container mt-4">
+
+            <h1 class="text-center mb-4">Consultas por precio</h1>
+
+            <div class="row">
+
+                <!-- CONSULTAS DERIVADAS -->
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow">
+
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="text-center mb-0">Consultas derivadas</h5>
+                        </div>
+
+                        <div class="card-body">
+                            <form th:action="@{/consultas/listado}" method="get">
+
+                                <label class="form-label">Precio inferior</label>
+                                <input type="number" step="0.01"
+                                       name="precioInferior"
+                                       class="form-control mb-3"
+                                       required
+                                       th:value="${precioInferior}">
+
+                                <label class="form-label">Precio superior</label>
+                                <input type="number" step="0.01"
+                                       name="precioSuperior"
+                                       class="form-control mb-3"
+                                       required
+                                       th:value="${precioSuperior}">
+
+                                <input type="hidden" name="tipo" value="derivadas">
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Consultas derivadas
+                                </button>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONSULTAS JPQL -->
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow">
+
+                        <div class="card-header bg-warning">
+                            <h5 class="text-center mb-0">Consultas JPQL</h5>
+                        </div>
+
+                        <div class="card-body">
+                            <form th:action="@{/consultas/listado}" method="get">
+
+                                <label class="form-label">Precio inferior</label>
+                                <input type="number" step="0.01"
+                                       name="precioInferior"
+                                       class="form-control mb-3"
+                                       required
+                                       th:value="${precioInferior}">
+
+                                <label class="form-label">Precio superior</label>
+                                <input type="number" step="0.01"
+                                       name="precioSuperior"
+                                       class="form-control mb-3"
+                                       required
+                                       th:value="${precioSuperior}">
+
+                                <input type="hidden" name="tipo" value="jpql">
+
+                                <button type="submit" class="btn btn-warning w-100">
+                                    Consultas JPQL
+                                </button>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONSULTAS SQL -->
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow">
+
+                        <div class="card-header bg-success text-white">
+                            <h5 class="text-center mb-0">Consultas SQL</h5>
+                        </div>
+
+                        <div class="card-body">
+                            <form th:action="@{/consultas/listado}" method="get">
+
+                                <label class="form-label">Precio inferior</label>
+                                <input type="number" step="0.01"
+                                       name="precioInferior"
+                                       class="form-control mb-3"
+                                       required
+                                       th:value="${precioInferior}">
+
+                                <label class="form-label">Precio superior</label>
+                                <input type="number" step="0.01"
+                                       name="precioSuperior"
+                                       class="form-control mb-3"
+                                       required
+                                       th:value="${precioSuperior}">
+
+                                <input type="hidden" name="tipo" value="sql">
+
+                                <button type="submit" class="btn btn-success w-100">
+                                    Consultas SQL
+                                </button>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TABLA DE RESULTADOS -->
+            <h3 class="mt-4 mb-3">Resultados de la consulta</h3>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Descripción</th>
+                            <th>Detalle</th>
+                            <th>Precio</th>
+                            <th>Existencias</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="producto : ${resultados}">
+                            <td th:text="${producto.idProducto}"></td>
+                            <td th:text="${producto.descripcion}"></td>
+                            <td th:text="${producto.detalle}"></td>
+                            <td th:text="${producto.precio}"></td>
+                            <td th:text="${producto.existencias}"></td>
+                        </tr>
+
+                        <tr th:if="${resultados.empty}">
+                            <td colspan="5" class="text-center">
+                                No hay productos para mostrar.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    </body>
+</html>
